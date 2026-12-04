@@ -1,0 +1,27 @@
+name: Render public website preview
+on:
+  push:
+    branches:
+      - codex/site-vorschau
+    paths:
+      - .github/workflows/website-vorschau.yml
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Render the live homepage
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error https://meller79.github.io/spottertagebuch-info/index.html --output page.html
+          grep -q 'Sichtungen zwischen PC und Handy' page.html
+          google-chrome --headless --hide-scrollbars --window-size=1120,790 --screenshot=website.png https://meller79.github.io/spottertagebuch-info/
+          test -s website.png
+      - name: Save preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-vorschau
+          path: website.png
+          retention-days: 7
